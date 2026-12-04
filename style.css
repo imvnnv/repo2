@@ -1,0 +1,190 @@
+:root {
+  --blue: #1e88e5;
+  --sky: #5bb8f0;
+  --ink: #08294a;
+  --page: #eaf6ff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.app {
+  width: 100%;
+  max-width: 380px;
+  padding: 20px 16px 40px;
+  text-align: center;
+}
+
+h1 { font-size: 24px; margin: 0 0 16px; }
+
+/* ---------- Овальная рамка ---------- */
+.oval {
+  width: min(300px, 82vw);
+  aspect-ratio: 13 / 27;            /* высокий овал под высокую бутылку */
+  margin: 0 auto 20px;
+  background: #fff;                  /* белый фон вокруг бутылки */
+  border: 6px solid var(--sky);      /* голубая рамка */
+  border-radius: 50%;                /* 50% превращает прямоугольник в овал */
+  display: grid;
+  place-items: center;
+  container-type: inline-size;       /* позволяет задавать размеры в cqw — % ширины овала */
+  box-shadow: 0 8px 24px rgba(30, 136, 229, .2);
+}
+
+/* ---------- Бутылка ---------- */
+.bottle {
+  position: relative;
+  width: 54%;
+  aspect-ratio: 301 / 938;           /* пропорции картинки bottle.png */
+}
+
+.bottle-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Зона «внутри бутылки» — подогнана под прямую часть корпуса.
+   Значения в процентах, поэтому всё масштабируется вместе с бутылкой. */
+.zone {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 29.5%;
+  bottom: 8%;
+  overflow: hidden;                  /* вода не вылезает за края зоны */
+  border-radius: 0 0 18% 18% / 0 0 4% 4%;
+}
+
+/* Лёгкая «дымка», чтобы пустая бутылка выглядела пустой */
+.frost {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, .72);
+}
+
+/* Вода: высоту (в %) задаёт JavaScript */
+.water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: linear-gradient(180deg, rgba(79, 195, 247, .88), rgba(30, 136, 229, .92));
+  border-top: 3px solid rgba(255, 255, 255, .7);
+  transition: height .5s ease;
+}
+
+/* Цифры поверх воды */
+.readout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 0 6px #fff, 0 0 10px #fff, 0 0 14px #fff;
+}
+
+.amount { font-size: 40px; font-size: 14cqw; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.unit   { font-size: 0.45em; font-weight: 700; }
+.goal   { font-size: 14px; font-size: 5cqw; font-weight: 600; }
+
+/* ---------- Кнопки ---------- */
+.row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+button {
+  font: inherit;
+  font-size: 18px;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  cursor: pointer;
+  transition: transform .1s;
+}
+button:active { transform: scale(.95); }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.reset  { background: #cfd8dc; color: #37474f; font-size: 14px; }
+.coffee { background: #6f4e37; }
+.tea    { background: #2e7d4f; }
+.emoji  { font-size: 22px; margin-right: 8px; vertical-align: -2px; }
+
+/* ---------- Выезжающая панель ---------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 41, 74, .4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s, visibility 0s .25s;
+}
+.backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .25s;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: #fff;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -8px 30px rgba(8, 41, 74, .25);
+  transform: translateY(100%);       /* спрятана за нижним краем экрана */
+  visibility: hidden;
+  transition: transform .25s, visibility 0s .25s;
+}
+.sheet.open {
+  transform: none;                   /* выезжает на место */
+  visibility: visible;
+  transition: transform .25s;
+}
+
+.sheet-title { margin: 0 0 14px; font-size: 18px; font-weight: 700; }
+
+.sheet-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.sheet-buttons button {
+  padding: 16px 0;
+  font-weight: 700;
+  background: #e3f2fd;
+  color: var(--ink);
+  border: 2px solid var(--sky);
+}
+
+.sheet-cancel {
+  margin-top: 12px;
+  font-size: 15px;
+  background: transparent;
+  color: #37474f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
