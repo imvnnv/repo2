@@ -1,63 +1,31 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Трекер воды</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: linear-gradient(180deg, #cfeeff, #eaf6ff); display: flex; justify-content: center; padding: 24px; margin: 0; min-height: 100vh; }
-.card { background: white; border-radius: 28px; padding: 32px 24px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 10px 30px rgba(30,136,229,.25); }
-.amount { font-size: 56px; font-weight: 800; color: #0d6efd; }
-.bar { background: #dbeafe; border-radius: 999px; height: 24px; overflow: hidden; margin: 20px 0; }
-.fill { background: linear-gradient(90deg, #4fc3f7, #1e88e5); height: 100%; width: 0; transition: width .4s; border-radius: 999px; }
-button { font-size: 18px; padding: 14px 22px; margin: 6px; border: none; border-radius: 999px; background: #1e88e5; color: white; cursor: pointer; transition: transform .1s; }
-button:active { transform: scale(.95); }
-button.reset { background: #cfd8dc; color: #37474f; font-size: 14px; }
-  </style>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+
   <div class="card">
     <h1>💧 Трекер воды</h1>
-    <div class="amount"><span id="current">0</span> мл</div>
+    <div class="amount">
+      <span id="current">0</span> мл
+    </div>
     <p>Цель: 2000 мл</p>
-    <div class="bar"><div class="fill" id="fill"></div></div>
+
+    <div class="bar">
+      <div class="fill" id="fill"></div>
+    </div>
+
     <button onclick="addWater(250)">+250 мл</button>
     <button onclick="addWater(500)">+500 мл</button>
     <br>
     <button class="reset" onclick="resetWater()">Сбросить</button>
   </div>
 
-  <script>
-    const GOAL = 2000; // дневная цель в мл
-    const today = new Date().toISOString().slice(0, 10); // дата вида 2026-12-04
-
-    // Достаём сохранённые данные. Если они за другой день, начинаем с нуля
-    const saved = JSON.parse(localStorage.getItem('water') || '{}');
-    let total = saved.date === today ? saved.total : 0;
-
-    function render() {
-      document.getElementById('current').textContent = total;
-      const percent = Math.min(100, (total / GOAL) * 100);
-      document.getElementById('fill').style.width = percent + '%';
-    }
-
-    function save() {
-      localStorage.setItem('water', JSON.stringify({ date: today, total: total }));
-    }
-
-    function addWater(ml) {
-      total += ml;
-      save();
-      render();
-    }
-
-    function resetWater() {
-      total = 0;
-      save();
-      render();
-    }
-
-    render(); // показываем данные при открытии страницы
-  </script>
+  <script src="./script.js"></script>
 </body>
 </html>
